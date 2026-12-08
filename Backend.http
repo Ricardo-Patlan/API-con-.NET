@@ -1,0 +1,234 @@
+@baseUrl = http://localhost:5044
+@token = pegar_token_del_login
+
+### LOGIN
+
+### Login correcto (200)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "user": "admin", "password": "12345" }
+
+### Login con campos vacios (400)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "user": "", "password": "" }
+
+### Login con contraseña mal (401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "user": "admin", "password": "otra" }
+
+
+### CATEGORIAS
+
+GET {{baseUrl}}/api/categorias
+
+###
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{ "nombre": "Novela", "descripcion": "Narrativa de ficción" }
+
+### Nombre vacio (400)
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{ "nombre": "", "descripcion": "" }
+
+###
+GET {{baseUrl}}/api/categorias/1
+
+### No existe (404)
+GET {{baseUrl}}/api/categorias/99
+
+###
+PUT {{baseUrl}}/api/categorias/1
+Content-Type: application/json
+
+{ "nombre": "Novela", "descripcion": "Ficción latinoamericana" }
+
+
+### AUTORES
+
+GET {{baseUrl}}/api/autores
+
+###
+POST {{baseUrl}}/api/autores
+Content-Type: application/json
+
+{ "nombre": "Gabriel García Márquez", "nacionalidad": "Colombiana", "fechaNacimiento": "1927-03-06" }
+
+### Fecha de nacimiento futura (400)
+POST {{baseUrl}}/api/autores
+Content-Type: application/json
+
+{ "nombre": "Prueba", "nacionalidad": "Mexicana", "fechaNacimiento": "2030-01-01" }
+
+###
+GET {{baseUrl}}/api/autores/1
+
+### No existe (404)
+GET {{baseUrl}}/api/autores/99
+
+###
+PUT {{baseUrl}}/api/autores/1
+Content-Type: application/json
+
+{ "nombre": "Gabriel García Márquez", "nacionalidad": "Colombiana", "fechaNacimiento": "1927-03-06" }
+
+
+### LIBROS
+
+GET {{baseUrl}}/api/libros
+
+###
+POST {{baseUrl}}/api/libros
+Content-Type: application/json
+
+{ "titulo": "Cien años de soledad", "isbn": "9780307474728", "anioPublicacion": 1967, "paginas": 417, "categoriaId": 1, "autorId": 1 }
+
+### Categoria y autor que no existen (400)
+POST {{baseUrl}}/api/libros
+Content-Type: application/json
+
+{ "titulo": "Libro fantasma", "isbn": "9780307474728", "anioPublicacion": 1967, "paginas": 100, "categoriaId": 99, "autorId": 99 }
+
+###
+GET {{baseUrl}}/api/libros/1
+
+### No existe (404)
+GET {{baseUrl}}/api/libros/99
+
+###
+PUT {{baseUrl}}/api/libros/1
+Content-Type: application/json
+
+{ "titulo": "Cien años de soledad", "isbn": "9780307474728", "anioPublicacion": 1967, "paginas": 471, "categoriaId": 1, "autorId": 1 }
+
+
+### SOCIOS
+
+GET {{baseUrl}}/api/socios
+
+###
+POST {{baseUrl}}/api/socios
+Content-Type: application/json
+
+{ "nombre": "Ana López", "email": "ana@correo.com", "telefono": "5512345678", "fechaRegistro": "2026-12-01" }
+
+### Correo y telefono mal (400)
+POST {{baseUrl}}/api/socios
+Content-Type: application/json
+
+{ "nombre": "Ana", "email": "esto-no-es-correo", "telefono": "55", "fechaRegistro": "2026-12-01" }
+
+###
+GET {{baseUrl}}/api/socios/1
+
+### No existe (404)
+GET {{baseUrl}}/api/socios/99
+
+###
+PUT {{baseUrl}}/api/socios/1
+Content-Type: application/json
+
+{ "nombre": "Ana López", "email": "ana.lopez@correo.com", "telefono": "5512345678", "fechaRegistro": "2026-12-01" }
+
+
+### PRESTAMOS (necesitan token)
+
+### Sin token (401)
+GET {{baseUrl}}/api/prestamos
+
+###
+GET {{baseUrl}}/api/prestamos
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/api/prestamos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 1, "socioId": 1, "fechaPrestamo": "2026-12-08", "fechaLimite": "2026-12-22", "devuelto": false }
+
+### Libro que no existe y mas de 30 dias (400)
+POST {{baseUrl}}/api/prestamos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 99, "socioId": 1, "fechaPrestamo": "2026-12-08", "fechaLimite": "2027-02-20", "devuelto": false }
+
+###
+GET {{baseUrl}}/api/prestamos/1
+Authorization: Bearer {{token}}
+
+### No existe (404)
+GET {{baseUrl}}/api/prestamos/99
+Authorization: Bearer {{token}}
+
+### Marcar como devuelto
+PUT {{baseUrl}}/api/prestamos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 1, "socioId": 1, "fechaPrestamo": "2026-12-08", "fechaLimite": "2026-12-22", "devuelto": true }
+
+
+### BORRAR (de abajo hacia arriba por las llaves foraneas)
+
+DELETE {{baseUrl}}/api/prestamos/1
+Authorization: Bearer {{token}}
+
+### Ya no existe (404)
+DELETE {{baseUrl}}/api/prestamos/1
+Authorization: Bearer {{token}}
+
+###
+DELETE {{baseUrl}}/api/socios/1
+
+###
+DELETE {{baseUrl}}/api/libros/1
+
+###
+DELETE {{baseUrl}}/api/autores/1
+
+###
+DELETE {{baseUrl}}/api/categorias/1
+
+
+### API EXTERNA (Open Library)
+
+GET {{baseUrl}}/api/librosexternos?titulo=pedro paramo
+
+### Sin titulo (400)
+GET {{baseUrl}}/api/librosexternos?titulo=
+
+
+### CORS
+
+### Origen permitido: regresa Access-Control-Allow-Origin
+OPTIONS {{baseUrl}}/api/prestamos
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: authorization
+
+### Origen no permitido: no regresa el header
+OPTIONS {{baseUrl}}/api/prestamos
+Origin: http://localhost:9999
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: authorization
+
+###
+GET {{baseUrl}}/api/categorias
+Origin: http://localhost:3000
+
+###
+GET {{baseUrl}}/api/categorias
+Origin: http://localhost:9999
+
+
+### OpenAPI
+GET {{baseUrl}}/openapi/v1.json
